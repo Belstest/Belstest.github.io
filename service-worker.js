@@ -1,4 +1,1 @@
-self.addEventListener('install', function(e) { self.skipWaiting(); });
-self.addEventListener('activate', function(e) { e.waitUntil(self.registration.unregister()); });
-
-
+importScripts('https://omnisnippet1.com/inshop/service-worker.js');

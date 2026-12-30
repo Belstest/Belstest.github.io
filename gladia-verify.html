@@ -11,7 +11,7 @@
 <pre id="out" style="font-size:18px;white-space:pre-wrap"></pre>
 <script>
 // Data callback canary (bukan secret) diisi generator sesudah job selesai.
-const DATA = {"event": "transcription.success", "id": "01a2c5c5-4adf-7e34-a46f-99b02924651f", "raw_body": "{\"id\":\"01a2c5c5-4adf-7e34-a46f-99b02924651f\",\"event\":\"transcription.success\",\"payload\":{\"metadata\":{\"audio_duration\":5.024,\"number_of_distinct_channels\":1,\"billing_time\":5.024,\"transcription_time\":1.036},\"transcription\":{\"languages\":[],\"utterances\":[],\"full_transcript\":\"\"}},\"custom_metadata\":{\"canary\":\"row19\"}}", "webhook_id": "msg_01a2c5c5566d7d19b4f8420b81136026", "webhook_timestamp": "1798614373", "webhook_signature": "v1,o8ZSZbqZxcgiAlSjA/y5e4REKD0kaOx7GGWaMDlgzIM=", "x_gladia_signature": "t=1798614373,v1=12815a1ca0ab337e7acf73f179b72acbc49b4bf7a28cef9f0b3fa285aa1432ec"};
+const DATA = {"event": "transcription.success", "id": "01a2c5ce-0cbc-75aa-83be-694b80c539b0", "raw_body": "{\"id\":\"01a2c5ce-0cbc-75aa-83be-694b80c539b0\",\"event\":\"transcription.success\",\"payload\":{\"metadata\":{\"audio_duration\":5.024,\"number_of_distinct_channels\":1,\"billing_time\":0,\"transcription_time\":1.036},\"transcription\":{\"languages\":[],\"utterances\":[],\"full_transcript\":\"\"}},\"custom_metadata\":{\"canary\":\"row19\"}}", "webhook_id": "msg_01a2c5ce0d657aaca6270e8825425dc2", "webhook_timestamp": "1798614945", "webhook_signature": "v1,WkoDP0nosEpnC2cAcN+GDKEPAYN5FYiXGKTfwpxGCGk=", "x_gladia_signature": "t=1798614945,v1=6d89e9ea8d2066bf9aac09d7566775606394ee2e7c7fa6ba5306fd17eb1c390f"};
 document.getElementById('ev').textContent = DATA.event || '-';
 document.getElementById('jid').textContent = DATA.id || '-';
 const enc = new TextEncoder();

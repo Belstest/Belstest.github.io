@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verifikasi callback Gladia baris 19</title></head>
+<body style="font-family:system-ui;max-width:640px;margin:40px auto;padding:0 16px">
+<h1>Verifikasi callback Gladia</h1>
+<p>Tempel Callback signing secret akun A di bawah. Secret hanya dipakai di browser ini untuk hitung HMAC, tidak dikirim ke mana pun, tidak disimpan.</p>
+<p>Data callback canary yang diverifikasi: event <b id="ev"></b>, job <b id="jid"></b></p>
+<input id="secret" type="password" autocomplete="off" placeholder="Tempel secret di sini" style="width:100%;padding:12px;font-size:16px">
+<button id="go" style="margin-top:12px;padding:12px 20px;font-size:16px">Verifikasi</button>
+<pre id="out" style="font-size:18px;white-space:pre-wrap"></pre>
+<script>
+// Data callback canary (bukan secret) diisi generator sesudah job selesai.
+const DATA = {"event": "transcription.success", "id": "01a2c5c5-4adf-7e34-a46f-99b02924651f", "raw_body": "{\"id\":\"01a2c5c5-4adf-7e34-a46f-99b02924651f\",\"event\":\"transcription.success\",\"payload\":{\"metadata\":{\"audio_duration\":5.024,\"number_of_distinct_channels\":1,\"billing_time\":5.024,\"transcription_time\":1.036},\"transcription\":{\"languages\":[],\"utterances\":[],\"full_transcript\":\"\"}},\"custom_metadata\":{\"canary\":\"row19\"}}", "webhook_id": "msg_01a2c5c5566d7d19b4f8420b81136026", "webhook_timestamp": "1798614373", "webhook_signature": "v1,o8ZSZbqZxcgiAlSjA/y5e4REKD0kaOx7GGWaMDlgzIM=", "x_gladia_signature": "t=1798614373,v1=12815a1ca0ab337e7acf73f179b72acbc49b4bf7a28cef9f0b3fa285aa1432ec"};
+document.getElementById('ev').textContent = DATA.event || '-';
+document.getElementById('jid').textContent = DATA.id || '-';
+const enc = new TextEncoder();
+function b64ToBytes(s){const bin=atob(s);const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return b;}
+function bytesToB64(b){let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s);}
+function bytesToHex(b){return [...b].map(x=>x.toString(16).padStart(2,'0')).join('');}
+async function hmac(keyBytes, msgBytes){
+  const key = await crypto.subtle.importKey('raw', keyBytes, {name:'HMAC',hash:'SHA-256'}, false, ['sign']);
+  return new Uint8Array(await crypto.subtle.sign('HMAC', key, msgBytes));
+}
+document.getElementById('go').onclick = async () => {
+  const secret = document.getElementById('secret').value.trim();
+  const out = document.getElementById('out');
+  if(!secret){ out.textContent = 'Secret kosong.'; return; }
+  try{
+    const body = enc.encode(DATA.raw_body);
+    // Standard Webhooks: webhook-id.timestamp.body, key whsec_ base64 atau secret mentah
+    const keyBytes = secret.startsWith('whsec_') ? b64ToBytes(secret.slice(6)) : enc.encode(secret);
+    const signed = enc.encode(DATA.webhook_id + '.' + DATA.webhook_timestamp + '.');
+    const msg = new Uint8Array(signed.length + body.length); msg.set(signed); msg.set(body, signed.length);
+    const expect = 'v1,' + bytesToB64(await hmac(keyBytes, msg));
+    const verified = DATA.webhook_signature.split(' ').includes(expect);
+    // Legacy x-gladia-signature: t=...,v1=hex HMAC(secret, t.body)
+    let legacy = null;
+    if(DATA.x_gladia_signature){
+      const parts = Object.fromEntries(DATA.x_gladia_signature.split(',').filter(p=>p.includes('=')).map(p=>p.split(/=(.*)/s).slice(0,2)));
+      if(parts.t && parts.v1){
+        const m2 = enc.encode(parts.t + '.' + DATA.raw_body);
+        legacy = bytesToHex(await hmac(enc.encode(secret), m2)) === parts.v1;
+      }
+    }
+    out.textContent = 'verified: ' + verified + '\nlegacy_verified: ' + legacy +
+      '\nevent: ' + DATA.event + '\njob: ' + DATA.id;
+  }catch(e){ out.textContent = 'Error: ' + e.message; }
+  document.getElementById('secret').value = '';
+};
+</script></body></html>
